@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B2BAdmin — Administrative Solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #080A0F;
+    --surface: #0E1118;
+    --border: #1C2130;
+    --accent: #C8A96E;
+    --accent-dim: rgba(200,169,110,0.12);
+    --text: #E8EAF0;
+    --muted: #6B7280;
+    --white: #F4F5F7;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 0 6vw;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8,10,15,0.85);
+    backdrop-filter: blur(16px);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    color: var(--white);
+  }
+
+  .logo span {
+    color: var(--accent);
+  }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2.5rem;
+  }
+
+  nav ul a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+
+  nav ul a:hover { color: var(--text); }
+
+  .nav-contact {
+    font-size: 0.85rem;
+    color: var(--accent) !important;
+    font-weight: 500 !important;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 72px 6vw 0;
+    overflow: hidden;
+  }
+
+  .hero-grid-line {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: var(--border);
+    pointer-events: none;
+  }
+
+  .hero-grid-line:nth-child(1) { left: 25%; }
+  .hero-grid-line:nth-child(2) { left: 50%; }
+  .hero-grid-line:nth-child(3) { left: 75%; }
+
+  .hero-glow {
+    position: absolute;
+    top: 10%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(200,169,110,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.1s forwards;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 5.5vw, 5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .hero-desc {
+    font-size: 1.1rem;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 560px;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.35s forwards;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 4rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--border);
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+  }
+
+  .stat-item {}
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .stat-num span { color: var(--accent); font-size: 1.4rem; }
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.35rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* SCROLL INDICATOR */
+  .scroll-line {
+    position: absolute;
+    bottom: 3rem;
+    left: 6vw;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+  }
+
+  .scroll-line::after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+  }
+
+  /* SECTION BASE */
+  section {
+    padding: 6rem 6vw;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+  }
+
+  .section-body {
+    font-size: 1rem;
+    color: var(--muted);
+    line-height: 1.75;
+    max-width: 600px;
+    font-weight: 300;
+  }
+
+  /* WHAT WE DO */
+  .what-we-do {
+    border-top: 1px solid var(--border);
+  }
+
+  .wwd-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+    margin-top: 3rem;
+  }
+
+  .wwd-left {}
+
+  .wwd-right {
+    padding-top: 0.5rem;
+  }
+
+  .model-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 2rem 2rem;
+    margin-bottom: 1rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .model-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 0;
+    background: var(--accent);
+    transition: height 0.4s ease;
+  }
+
+  .model-card:hover {
+    border-color: rgba(200,169,110,0.3);
+  }
+
+  .model-card:hover::before {
+    height: 100%;
+  }
+
+  .model-icon {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    font-size: 1rem;
+  }
+
+  .model-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.6rem;
+    letter-spacing: -0.01em;
+  }
+
+  .model-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* HOW IT WORKS — FLOW */
+  .how-it-works {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .flow-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 3.5rem;
+    border: 1px solid var(--border);
+  }
+
+  .flow-step {
+    padding: 2.5rem 2rem;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+
+  .flow-step:last-child {
+    border-right: none;
+  }
+
+  .flow-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    opacity: 0.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .flow-step-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  .flow-step-desc {
+    font-size: 0.875rem;
+    color: var(--muted);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  .flow-arrow {
+    position: absolute;
+    top: 2.5rem;
+    right: -14px;
+    width: 28px;
+    height: 28px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    font-size: 0.7rem;
+    color: var(--accent);
+  }
+
+  .flow-step:last-child .flow-arrow { display: none; }
+
+  /* SECTORS */
+  .sectors {
+    border-top: 1px solid var(--border);
+  }
+
+  .sectors-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    margin-top: 3rem;
+    border: 1px solid var(--border);
+  }
+
+  .sector-item {
+    background: var(--bg);
+    padding: 2rem 2rem;
+    transition: background 0.25s;
+  }
+
+  .sector-item:hover {
+    background: var(--surface);
+  }
+
+  .sector-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+
+  .sector-note {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* WHY B2BADMIN */
+  .why-us {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .why-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+    margin-top: 3rem;
+  }
+
+  .why-list {
+    list-style: none;
+    margin-top: 1.5rem;
+  }
+
+  .why-list li {
+    display: flex;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+
+  .why-list li:last-child {
+    border-bottom: none;
+  }
+
+  .why-check {
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+    font-size: 0.65rem;
+    color: var(--accent);
+  }
+
+  .why-text {
+    font-size: 0.95rem;
+    color: var(--text);
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  .why-text strong {
+    display: block;
+    color: var(--white);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .why-visual {
+    position: relative;
+  }
+
+  .diagram {
+    border: 1px solid var(--border);
+    padding: 2.5rem;
+    position: relative;
+  }
+
+  .diagram-node {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .diagram-node.center {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+    margin: 1.5rem 0;
+  }
+
+  .diagram-node-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.02em;
+  }
+
+  .diagram-node.center .diagram-node-label {
+    color: var(--accent);
+    font-size: 1rem;
+  }
+
+  .diagram-node-sub {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+    font-weight: 300;
+  }
+
+  .diagram-line {
+    width: 1px;
+    height: 2rem;
+    background: linear-gradient(to bottom, var(--border), var(--accent), var(--border));
+    margin: 0 auto;
+  }
+
+  .diagram-caption {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 1.5rem;
+    letter-spacing: 0.04em;
+    font-style: italic;
+  }
+
+  /* CONTACT */
+  .contact {
+    border-top: 1px solid var(--border);
+  }
+
+  .contact-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    margin-top: 3rem;
+  }
+
+  .contact-details {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .contact-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .contact-item:last-child {
+    border-bottom: none;
+  }
+
+  .contact-key {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .contact-val {
+    font-size: 1rem;
+    color: var(--white);
+    font-weight: 400;
+  }
+
+  .contact-val a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .contact-val a:hover {
+    color: var(--accent);
+  }
+
+  .contact-form-side {
+    padding: 2.5rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .form-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+
+  .form-sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 1.75rem;
+    line-height: 1.5;
+    font-weight: 300;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+
+  .form-group:last-child {
+    margin-bottom: 0;
+  }
+
+  label {
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  input, textarea, select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.7rem 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 300;
+    border-radius: 0;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input::placeholder, textarea::placeholder { color: #3A4050; }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: rgba(200,169,110,0.5);
+  }
+
+  textarea { resize: vertical; min-height: 110px; }
+
+  select {
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .submit-btn {
+    margin-top: 1.25rem;
+    width: 100%;
+    padding: 0.85rem 2rem;
+    background: var(--accent);
+    color: #080A0F;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.875rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .submit-btn:hover { opacity: 0.9; }
+  .submit-btn:active { transform: scale(0.99); }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 6vw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+  }
+
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--white);
+  }
+
+  .footer-logo span { color: var(--accent); }
+
+  .footer-copy {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .footer-links a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.8rem;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--text); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav ul { display: none; }
+    .wwd-layout, .why-layout, .contact-layout { grid-template-columns: 1fr; gap: 3rem; }
+    .flow-steps { grid-template-columns: 1fr 1fr; }
+    .flow-step:nth-child(2) { border-right: none; }
+    .sectors-grid { grid-template-columns: 1fr 1fr; }
+    .hero-stats { gap: 2rem; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 580px) {
+    .flow-steps { grid-template-columns: 1fr; }
+    .sectors-grid { grid-template-columns: 1fr; }
+    .flow-step { border-right: none; border-bottom: 1px solid var(--border); }
+    .flow-arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">B2B<span>Admin</span></div>
+  <ul>
+    <li><a href="#what-we-do">What We Do</a></li>
+    <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="#sectors">Sectors</a></li>
+    <li><a href="#contact" class="nav-contact">Get in Touch</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-line"></div>
+  <div class="hero-grid-line"></div>
+  <div class="hero-grid-line"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">Administrative Solutions</div>
+    <h1>Bridging Companies<br>With the <em>Right Partners.</em></h1>
+    <p class="hero-desc">
+      B2BAdmin operates as the administrative backbone that connects businesses
+      to qualified recruitment agencies — removing friction, managing the process,
+      and ensuring the right partnerships reach the right outcomes.
+    </p>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">B2B<span>.</span></div>
+        <div class="stat-label">Exclusively Business</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">360<span>°</span></div>
+        <div class="stat-label">Administrative Coverage</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">1<span>st</span></div>
+        <div class="stat-label">Contact for Solutions</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-line">Scroll</div>
+</section>
+
+<!-- WHAT WE DO -->
+<section class="what-we-do" id="what-we-do">
+  <div class="reveal">
+    <div class="section-label">Our Role</div>
+    <h2 class="section-title">We Don't Recruit.<br>We Make Recruitment Work.</h2>
+    <p class="section-body">
+      B2BAdmin is not a recruitment agency. We are the administrative layer that sits between
+      companies seeking staffing solutions and the agencies that deliver them —
+      structuring the relationship so both sides operate with clarity and efficiency.
+    </p>
+  </div>
+
+  <div class="wwd-layout">
+    <div class="wwd-left reveal">
+      <div class="model-card">
+        <div class="model-icon">⬡</div>
+        <div class="model-title">Administrative Coordination</div>
+        <div class="model-desc">We manage the full administrative process between your company and our partner recruitment agencies. Documentation, communication, scheduling, compliance — handled centrally so you focus on your business.</div>
+      </div>
+      <div class="model-card">
+        <div class="model-icon">◈</div>
+        <div class="model-title">Agency Matching</div>
+        <div class="model-desc">We identify which of our verified recruitment partners is best suited for your specific hiring profile. You don't navigate a marketplace — we route the right agency to your need.</div>
+      </div>
+      <div class="model-card">
+        <div class="model-icon">◎</div>
+        <div class="model-title">Process Management</div>
+        <div class="model-desc">From initial assessment to agency handover, B2BAdmin oversees every step. We define scope, set timelines, and ensure contractual clarity before any recruitment activity begins.</div>
+      </div>
+    </div>
+
+    <div class="wwd-right reveal">
+      <div class="section-label" style="margin-bottom:1rem;">Not This. This.</div>
+      <p class="section-body" style="margin-bottom: 2rem;">
+        Most companies deal directly with recruitment agencies — managing multiple contacts,
+        inconsistent processes, and administrative overhead. B2BAdmin removes that complexity entirely.
+      </p>
+
+      <div style="display:flex;gap:1rem;margin-bottom:0.75rem;">
+        <div style="flex:1;padding:1.25rem;border:1px solid var(--border);font-size:0.82rem;color:var(--muted);font-weight:300;line-height:1.6;">
+          <div style="font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;color:#444;margin-bottom:0.5rem;letter-spacing:0.04em;">WITHOUT B2BADMIN</div>
+          Your company → Agency A<br>
+          Your company → Agency B<br>
+          Your company → Agency C<br>
+          <span style="color:#333;font-style:italic;margin-top:0.5rem;display:block;">Fragmented. Unmanaged. Costly.</span>
+        </div>
+        <div style="flex:1;padding:1.25rem;border:1px solid rgba(200,169,110,0.3);background:var(--accent-dim);font-size:0.82rem;color:var(--muted);font-weight:300;line-height:1.6;">
+          <div style="font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;color:var(--accent);margin-bottom:0.5rem;letter-spacing:0.04em;">WITH B2BADMIN</div>
+          Your company → B2BAdmin<br>
+          B2BAdmin → Right Agency<br>
+          Right Agency → Results<br>
+          <span style="color:var(--accent);font-style:italic;margin-top:0.5rem;display:block;">Structured. Managed. Efficient.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how-it-works">
+  <div class="reveal">
+    <div class="section-label">The Process</div>
+    <h2 class="section-title">How B2BAdmin Works</h2>
+    <p class="section-body">Four clear stages. One point of contact. Zero ambiguity.</p>
+  </div>
+
+  <div class="flow-steps reveal">
+    <div class="flow-step">
+      <div class="flow-num">01</div>
+      <div class="flow-step-title">Initial Briefing</div>
+      <div class="flow-step-desc">Your company submits its administrative and staffing requirement to B2BAdmin. We document your scope, budget parameters, timeline, and operational context.</div>
+      <div class="flow-arrow">›</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">02</div>
+      <div class="flow-step-title">Needs Assessment</div>
+      <div class="flow-step-desc">Our team analyses the brief and determines the appropriate recruitment profile — sector, scale, urgency, and compliance requirements are mapped precisely.</div>
+      <div class="flow-arrow">›</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">03</div>
+      <div class="flow-step-title">Agency Connection</div>
+      <div class="flow-step-desc">B2BAdmin introduces the matched recruitment agency from our partner network. We structure the engagement, define deliverables, and administer the handover.</div>
+      <div class="flow-arrow">›</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">04</div>
+      <div class="flow-step-title">Ongoing Administration</div>
+      <div class="flow-step-desc">Throughout the partnership, B2BAdmin remains the administrative authority — managing communications, resolving process issues, and ensuring contracted outcomes are met.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTORS -->
+<section class="sectors" id="sectors">
+  <div class="reveal">
+    <div class="section-label">Industries We Serve</div>
+    <h2 class="section-title">Sectors We Operate In</h2>
+    <p class="section-body">B2BAdmin works with companies across industries requiring structured administrative and workforce solutions coordination.</p>
+  </div>
+
+  <div class="sectors-grid reveal">
+    <div class="sector-item">
+      <div class="sector-name">Finance & Banking</div>
+      <div class="sector-note">Compliance-critical staffing coordination for financial institutions and professional services firms.</div>
+    </div>
+    <div class="sector-item">
+      <div class="sector-name">Technology & IT</div>
+      <div class="sector-note">Connecting tech companies with specialist agencies for technical and engineering role pipelines.</div>
+    </div>
+    <div class="sector-item">
+      <div class="sector-name">Healthcare & Life Sciences</div>
+      <div class="sector-note">Administrative management for regulated healthcare workforce procurement requirements.</div>
+    </div>
+    <div class="sector-item">
+      <div class="sector-name">Logistics & Operations</div>
+      <div class="sector-note">High-volume operational staffing coordination managed through a single administrative point.</div>
+    </div>
+    <div class="sector-item">
+      <div class="sector-name">Manufacturing & Industry</div>
+      <div class="sector-note">Structured solutions for industrial companies requiring scalable workforce partnerships.</div>
+    </div>
+    <div class="sector-item">
+      <div class="sector-name">Professional Services</div>
+      <div class="sector-note">Executive, legal, and management roles coordinated with specialist boutique agencies.</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY B2BADMIN -->
+<section class="why-us" id="why-us">
+  <div class="why-layout">
+    <div class="reveal">
+      <div class="section-label">Our Value</div>
+      <h2 class="section-title">Why Companies<br>Work With Us</h2>
+      <ul class="why-list">
+        <li>
+          <div class="why-check">✓</div>
+          <div class="why-text">
+            <strong>Single Point of Accountability</strong>
+            One contact manages all administrative coordination — no fragmented agency relationships on your end.
+          </div>
+        </li>
+        <li>
+          <div class="why-check">✓</div>
+          <div class="why-text">
+            <strong>Verified Partner Network</strong>
+            We connect you only to recruitment agencies within our vetted partner ecosystem — no cold searches.
+          </div>
+        </li>
+        <li>
+          <div class="why-check">✓</div>
+          <div class="why-text">
+            <strong>Process Without Overhead</strong>
+            We absorb the administrative burden so your HR and operations teams remain focused on core work.
+          </div>
+        </li>
+        <li>
+          <div class="why-check">✓</div>
+          <div class="why-text">
+            <strong>Contractual Clarity</strong>
+            Every engagement is structured with defined scope, timelines, and terms before any work begins.
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="why-visual reveal">
+      <div class="diagram">
+        <div class="diagram-node">
+          <div class="diagram-node-label">Client Company</div>
+          <div class="diagram-node-sub">Submits requirement</div>
+        </div>
+        <div class="diagram-line"></div>
+        <div class="diagram-node center">
+          <div class="diagram-node-label">B2BAdmin</div>
+          <div class="diagram-node-sub">Administrative Layer — Assessment, Routing, Oversight</div>
+        </div>
+        <div class="diagram-line"></div>
+        <div class="diagram-node">
+          <div class="diagram-node-label">Recruitment Agency Partner</div>
+          <div class="diagram-node-sub">Executes the hire</div>
+        </div>
+        <div class="diagram-caption">B2BAdmin is not the recruiter. We are the structure around it.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-layout">
+    <div class="reveal">
+      <div class="section-label">Contact</div>
+      <h2 class="section-title">Let's Discuss<br>Your Requirements.</h2>
+      <p class="section-body" style="margin-bottom:2rem;">
+        B2BAdmin works exclusively with businesses. If your company requires structured
+        administrative support in connecting to the right recruitment partners, reach out directly.
+      </p>
+      <div class="contact-details">
+        <div class="contact-item">
+          <div class="contact-key">Email</div>
+          <div class="contact-val"><a href="mailto:admin@b2badmin.com">admin@b2badmin.com</a></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-key">For Recruitment Agencies</div>
+          <div class="contact-val"><a href="mailto:partners@b2badmin.com">partners@b2badmin.com</a></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-key">Business Hours</div>
+          <div class="contact-val">Monday – Friday, 9:00 – 18:00</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-key">Engagements</div>
+          <div class="contact-val">B2B Only — No Individual Applications</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="contact-form-side">
+        <div class="form-title">Send an Enquiry</div>
+        <div class="form-sub">For companies and agencies only. We respond within one business day.</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Company Name</label>
+            <input type="text" placeholder="Acme Corp">
+          </div>
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" placeholder="John Smith">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Work Email</label>
+            <input type="email" placeholder="john@company.com">
+          </div>
+          <div class="form-group">
+            <label>You Are</label>
+            <select>
+              <option value="">Select…</option>
+              <option>A Company seeking solutions</option>
+              <option>A Recruitment Agency</option>
+              <option>An Administrative Partner</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Nature of Enquiry</label>
+          <textarea placeholder="Briefly describe what your company needs and the context of the requirement…"></textarea>
+        </div>
+
+        <button class="submit-btn">Submit Enquiry</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">B2B<span>Admin</span></div>
+  <div class="footer-copy">© 2025 B2BAdmin. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms</a>
+  </div>
+</footer>
+
+<script>
+  // Intersection Observer for scroll reveals
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Stagger siblings
+  document.querySelectorAll('.flow-steps .flow-step, .sectors-grid .sector-item, .model-card').forEach((el, i) => {
+    el.style.transitionDelay = `${i * 0.07}s`;
+  });
+</script>
+</body>
+</html>
